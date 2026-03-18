@@ -1,0 +1,91 @@
+# Template for deploying any backend microservice.
+# Copy this file and replace SERVICE_NAME / SERVICE_PORT as needed.
+# All 12 backend services follow this same pattern.
+#
+# Services and their external ports:
+#   user-registry (8001), verification (8002), booking (8003),
+#   payment (8004), map (8005), trip-manager (8006), rating (8007),
+#   dashcam (8008), lost-item (8009), ai-engine (8010),
+#   emergency (8011), compliance (8012)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: SERVICE_NAME
+  namespace: transport-app
+  labels:
+    app: SERVICE_NAME
+    app.kubernetes.io/part-of: transport-booking-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: SERVICE_NAME
+  template:
+    metadata:
+      labels:
+        app: SERVICE_NAME
+    spec:
+      containers:
+        - name: SERVICE_NAME
+          image: transport-booking-app/SERVICE_NAME:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: transport-config
+            - secretRef:
+                name: transport-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: SERVICE_NAME
+  namespace: transport-app
+spec:
+  type: ClusterIP
+  selector:
+    app: SERVICE_NAME
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: SERVICE_NAME-hpa
+  namespace: transport-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: SERVICE_NAME
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

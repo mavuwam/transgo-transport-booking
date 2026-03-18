@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransGo — Transport Booking Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Role Switcher -->
+<div id="role-bar">
+  <div class="role-bar-inner">
+    <span class="role-label">Preview</span>
+    <div class="role-pills">
+      <button class="pill active" data-role="customer" onclick="switchRole('customer')">Customer</button>
+      <button class="pill" data-role="driver" onclick="switchRole('driver')">Driver</button>
+      <button class="pill" data-role="admin" onclick="switchRole('admin')">Admin</button>
+    </div>
+  </div>
+</div>
+
+<div class="stage">
+
+<!-- ===================== CUSTOMER ===================== -->
+<div id="app-customer" class="phone active">
+  <div class="phone-notch"></div>
+
+  <!-- Login -->
+  <div id="c-login" class="view">
+    <div class="login-bg">
+      <div class="login-glow"></div>
+      <div class="login-body">
+        <div class="brand"><span class="brand-icon"><i data-lucide="zap" class="icon-brand"></i></span>TransGo</div>
+        <p class="brand-sub">Move freely</p>
+        <div class="field"><input placeholder="Email" value="sarah@example.com"></div>
+        <div class="field"><input type="password" placeholder="Password" value="••••••••"></div>
+        <button class="btn-accent w100" onclick="show('c-login','c-main')">Sign in</button>
+        <p class="small-link">New here? <a href="#" onclick="show('c-login','c-reg')">Create account</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register -->
+  <div id="c-reg" class="view gone">
+    <div class="topnav"><button class="back" onclick="show('c-reg','c-login')">‹</button><span>Create account</span><span></span></div>
+    <div class="scroll-area pad">
+      <div class="field"><label>First name</label><input value="Sarah"></div>
+      <div class="field"><label>Last name</label><input value="Johnson"></div>
+      <div class="field"><label>Email</label><input value="sarah@example.com"></div>
+      <div class="field"><label>Phone</label><input value="+1 555-0123"></div>
+      <div class="field"><label>Date of birth</label><input type="date" value="1995-03-15"></div>
+      <div class="field"><label>Password</label><input type="password" value="password"></div>
+      <button class="btn-accent w100" onclick="show('c-reg','c-login')">Create account</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div id="c-main" class="view gone">
+    <!-- Header -->
+    <div class="app-header">
+      <div class="hdr-left">
+        <div class="avatar-ring"><span>SJ</span></div>
+        <div><div class="hdr-name">Hi Sarah</div><div class="hdr-sub">Where to?</div></div>
+      </div>
+      <button class="icon-circle" onclick="show('c-main','c-login')">
+        <i data-lucide="log-out" class="icon-sm"></i>
+      </button>
+    </div>
+
+    <div class="scroll-area">
+      <!-- == BOOK == -->
+      <div id="ct-book" class="tab active">
+        <div class="map-box">
+          <div class="map-gradient"></div>
+          <div class="map-dots">
+            <span class="mdot green" style="top:28%;left:22%"></span>
+            <span class="mdot red"   style="top:68%;left:72%"></span>
+            <span class="mcar" style="top:48%;left:46%"><i data-lucide="car" class="icon-car"></i></span>
+          </div>
+          <svg class="map-path" viewBox="0 0 200 100"><path d="M40 30 Q100 80 160 50" stroke="rgba(139,92,246,.6)" stroke-width="2" fill="none" stroke-dasharray="6 4"/></svg>
+        </div>
+        <div class="sheet">
+          <div class="pill-handle"></div>
+          <div class="loc-stack">
+            <div class="loc-line"><span class="dot-g"></span><input value="123 Main St, Downtown" readonly></div>
+            <div class="loc-sep"></div>
+            <div class="loc-line"><span class="dot-r"></span><input value="456 Oak Ave, Uptown" readonly></div>
+          </div>
+          <div class="car-row">
+            <div class="car-opt on" onclick="pickCar(this,'12.50')">
+              <div class="car-emoji"><i data-lucide="leaf" class="icon-car-pick"></i></div><div class="car-label">Eco</div><div class="car-price">$12.50</div><div class="car-eta">3 min</div>
+            </div>
+            <div class="car-opt" onclick="pickCar(this,'18.00')">
+              <div class="car-emoji"><i data-lucide="car" class="icon-car-pick"></i></div><div class="car-label">Standard</div><div class="car-price">$18.00</div><div class="car-eta">5 min</div>
+            </div>
+            <div class="car-opt" onclick="pickCar(this,'32.00')">
+              <div class="car-emoji"><i data-lucide="crown" class="icon-car-pick"></i></div><div class="car-label">Premium</div><div class="car-price">$32.00</div><div class="car-eta">8 min</div>
+            </div>
+          </div>
+          <button class="btn-accent w100" id="book-btn" onclick="toggleModal('modal-booked')">Confirm — $12.50</button>
+        </div>
+      </div>
+
+      <!-- == PARCEL == -->
+      <div id="ct-parcel" class="tab">
+        <div class="pad">
+          <h3 class="sec-title">Send a parcel</h3>
+          <div class="glass-card">
+            <div class="loc-line"><span class="dot-g"></span><input value="123 Main St" readonly></div>
+            <div class="loc-sep"></div>
+            <div class="loc-line"><span class="dot-r"></span><input value="789 Pine Rd" readonly></div>
+          </div>
+          <div class="glass-card">
+            <div class="field"><label>Recipient</label><input value="John Smith"></div>
+            <div class="field"><label>Phone</label><input value="+1 555-0456"></div>
+          </div>
+          <div class="size-row">
+            <div class="sz" onclick="pickSz(this)"><span><i data-lucide="file-text" class="icon-sz"></i></span><b>S</b><small>&le;5 kg</small><em>$8</em></div>
+            <div class="sz on" onclick="pickSz(this)"><span><i data-lucide="package" class="icon-sz"></i></span><b>M</b><small>&le;20 kg</small><em>$15</em></div>
+            <div class="sz" onclick="pickSz(this)"><span><i data-lucide="container" class="icon-sz"></i></span><b>L</b><small>&le;50 kg</small><em>$28</em></div>
+          </div>
+          <div class="field"><label>Description</label><textarea>Electronics — handle with care</textarea></div>
+          <button class="btn-accent w100">Book — $15.00</button>
+          <div class="chip-ok"><i data-lucide="check-circle" class="icon-inline"></i> Last parcel #TRK-8A3F — Delivered</div>
+        </div>
+      </div>
+
+      <!-- == TRACK == -->
+      <div id="ct-track" class="tab">
+        <div class="map-box tall">
+          <div class="map-gradient"></div>
+          <div class="map-dots">
+            <span class="mdot green" style="top:20%;left:18%"></span>
+            <span class="mdot red"   style="top:75%;left:78%"></span>
+            <span class="mcar pulse" style="top:42%;left:40%"><i data-lucide="car" class="icon-car"></i></span>
+          </div>
+          <svg class="map-path" viewBox="0 0 200 100"><path d="M36 22 Q100 90 164 55" stroke="rgba(139,92,246,.5)" stroke-width="2" fill="none" stroke-dasharray="6 4"/></svg>
+          <div class="eta-pill"><i data-lucide="clock" class="icon-xs"></i> 4 min away</div>
+        </div>
+        <div class="sheet compact">
+          <div class="pill-handle"></div>
+          <div class="driver-row">
+            <div class="avatar-ring sm"><span>MK</span></div>
+            <div class="flex1"><b>Michael K.</b><br><small class="muted">Toyota Camry · ABC-1234 · ★ 4.9</small></div>
+            <div class="icon-pair">
+              <button class="icon-circle sm"><i data-lucide="message-circle" class="icon-sm"></i></button>
+              <button class="icon-circle sm"><i data-lucide="phone" class="icon-sm"></i></button>
+            </div>
+          </div>
+          <div class="steps">
+            <div class="step done"><i></i><span>Driver assigned</span><small>2:34 PM</small></div>
+            <div class="step done"><i></i><span>En route to pickup</span><small>2:35 PM</small></div>
+            <div class="step now"><i></i><span>Arriving soon</span><small>~4 min</small></div>
+            <div class="step"><i></i><span>Trip in progress</span></div>
+            <div class="step"><i></i><span>Arrived</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- == RATE == -->
+      <div id="ct-rate" class="tab">
+        <div class="pad center-col">
+          <div class="avatar-ring xl"><span>MK</span></div>
+          <h3 style="margin-top:14px">How was your ride?</h3>
+          <p class="muted">Trip #TRP-9F2A · Today 2:45 PM</p>
+          <div class="stars" id="stars">
+            <span class="s on" onclick="setStar(1)">★</span>
+            <span class="s on" onclick="setStar(2)">★</span>
+            <span class="s on" onclick="setStar(3)">★</span>
+            <span class="s on" onclick="setStar(4)">★</span>
+            <span class="s"    onclick="setStar(5)">★</span>
+          </div>
+          <div class="tag-row">
+            <span class="tag on">Clean car</span><span class="tag on">Great chat</span>
+            <span class="tag">Smooth ride</span><span class="tag">Good music</span><span class="tag">Knew route</span>
+          </div>
+          <div class="field w100"><textarea placeholder="Add a comment…" rows="3">Great driver, very professional!</textarea></div>
+          <button class="btn-accent w100">Submit rating</button>
+        </div>
+      </div>
+
+      <!-- == HISTORY == -->
+      <div id="ct-history" class="tab">
+        <div class="pad">
+          <div class="row-between"><h3 class="sec-title">Trip history</h3><div><button class="btn-ghost">CSV</button><button class="btn-ghost">PDF</button></div></div>
+          <div class="kpi-row">
+            <div class="kpi"><b>$247</b><small>This month</small></div>
+            <div class="kpi"><b>$1,842</b><small>This year</small></div>
+            <div class="kpi"><b>23</b><small>Trips</small></div>
+          </div>
+          <div class="trip-list">
+            <div class="tl"><div class="tl-icon"><i data-lucide="car" class="icon-tl"></i></div><div class="flex1"><b>Downtown → Airport</b><br><small class="muted">Today 2:45 PM · Premium · 12.3 km</small></div><span class="tl-price">$32</span></div>
+            <div class="tl"><div class="tl-icon"><i data-lucide="package" class="icon-tl"></i></div><div class="flex1"><b>Home → Office Park</b><br><small class="muted">Yesterday · Parcel M · 5.1 km</small></div><span class="tl-price">$15</span></div>
+            <div class="tl"><div class="tl-icon"><i data-lucide="car" class="icon-tl"></i></div><div class="flex1"><b>Mall → Home</b><br><small class="muted">Mar 5 · Economy · 3.8 km</small></div><span class="tl-price">$9.50</span></div>
+            <div class="tl"><div class="tl-icon"><i data-lucide="car" class="icon-tl"></i></div><div class="flex1"><b>Home → Restaurant</b><br><small class="muted">Mar 4 · Standard · 6.2 km</small></div><span class="tl-price">$18</span></div>
+            <div class="tl"><div class="tl-icon"><i data-lucide="car" class="icon-tl"></i></div><div class="flex1"><b>Office → Gym</b><br><small class="muted">Mar 3 · Economy · 2.1 km</small></div><span class="tl-price">$7.50</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- == LOST == -->
+      <div id="ct-lost" class="tab">
+        <div class="pad">
+          <h3 class="sec-title">Lost &amp; Found</h3>
+          <div class="glass-card">
+            <div class="field"><label>Trip ref</label><input value="TRP-9F2A1B"></div>
+            <div class="field"><label>Item</label><textarea>Black leather wallet with ID cards</textarea></div>
+            <div class="field"><label>Contact</label><select><option>Email</option><option selected>Phone</option></select></div>
+            <button class="btn-accent w100">Submit report</button>
+          </div>
+          <h4 class="mt16">My reports</h4>
+          <div class="rep"><span class="rep-ico"><i data-lucide="briefcase" class="icon-rep"></i></span><div class="flex1"><b>Blue umbrella</b><br><small class="muted">Mar 2 · #TRP-7B4C</small></div><span class="badge-g">Returned</span></div>
+          <div class="rep"><span class="rep-ico"><i data-lucide="smartphone" class="icon-rep"></i></span><div class="flex1"><b>Phone charger</b><br><small class="muted">Mar 5 · #TRP-3E8A</small></div><span class="badge-y">Searching</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <nav class="bar">
+      <button class="bi active" onclick="cTab('book',this)"><span><i data-lucide="car" class="icon-nav"></i></span>Book</button>
+      <button class="bi" onclick="cTab('parcel',this)"><span><i data-lucide="package" class="icon-nav"></i></span>Parcel</button>
+      <button class="bi" onclick="cTab('track',this)"><span><i data-lucide="map-pin" class="icon-nav"></i></span>Track</button>
+      <button class="bi" onclick="cTab('rate',this)"><span><i data-lucide="star" class="icon-nav"></i></span>Rate</button>
+      <button class="bi" onclick="cTab('history',this)"><span><i data-lucide="clock" class="icon-nav"></i></span>History</button>
+      <button class="bi" onclick="cTab('lost',this)"><span><i data-lucide="search" class="icon-nav"></i></span>Lost</button>
+    </nav>
+    <button class="sos" onclick="toggleModal('modal-sos')"><i data-lucide="shield-alert" class="icon-sos"></i></button>
+  </div>
+</div>
+
+<!-- ===================== DRIVER ===================== -->
+<div id="app-driver" class="phone">
+  <div class="phone-notch"></div>
+  <div id="d-main" class="view">
+    <div class="app-header drv-hdr">
+      <div class="hdr-left">
+        <div class="avatar-ring drv"><span>MK</span></div>
+        <div><div class="hdr-name white">Michael K.</div><div class="hdr-sub white-50">★ 4.9 · Online</div></div>
+      </div>
+      <label class="toggle"><input type="checkbox" checked><span class="tog-track"><span class="tog-thumb"></span></span></label>
+    </div>
+
+    <div class="scroll-area">
+      <!-- TRIPS -->
+      <div id="dt-trips" class="tab active">
+        <div class="pad">
+          <h3 class="sec-title">Incoming</h3>
+          <div class="req-card glow">
+            <div class="row-between"><span class="badge-a">New request</span><span class="req-timer">0:28</span></div>
+            <div class="loc-mini"><span class="dot-g"></span>123 Main St</div>
+            <div class="loc-mini"><span class="dot-r"></span>456 Oak Ave</div>
+            <div class="req-meta"><b>$12.50</b> · 4.2 km · ~12 min<br><small class="muted">Economy · Sarah J. ★4.8</small></div>
+            <div class="row-gap"><button class="btn-outline flex1">Decline</button><button class="btn-accent flex1">Accept</button></div>
+          </div>
+          <div class="req-card dim">
+            <div class="loc-mini"><span class="dot-g"></span>Airport T2</div>
+            <div class="loc-mini"><span class="dot-r"></span>Grand Hotel</div>
+            <div class="req-meta"><b>$28</b> · 15.3 km · ~25 min<br><small class="muted">Premium · Alex R. ★4.7</small></div>
+          </div>
+          <h4 class="mt16">Active trip</h4>
+          <div class="glass-card active-glow">
+            <span class="badge-g">In progress</span>
+            <div class="driver-row mt8">
+              <div class="avatar-ring sm"><span>SJ</span></div>
+              <div class="flex1"><b>Sarah J.</b> · ★4.8<br><small class="muted">Economy · $12.50</small></div>
+            </div>
+            <div class="prog-bar mt8"><div class="prog-fill" style="width:65%"></div></div>
+            <div class="prog-labels"><span>Pickup ✓</span><span>65 %</span><span>Dropoff</span></div>
+            <button class="btn-accent w100 mt8">Complete trip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VERIFY -->
+      <div id="dt-verify" class="tab">
+        <div class="pad">
+          <h3 class="sec-title">Documents</h3>
+          <div class="glass-card verify-ok"><div class="big-check"><i data-lucide="check" class="icon-check"></i></div><div><b>Fully verified</b><br><small class="muted">All documents approved</small></div></div>
+          <div class="doc"><span><i data-lucide="id-card" class="icon-doc"></i></span><div class="flex1"><b>Driver's License</b><br><small class="muted">Exp Dec 2027</small></div><span class="badge-g">OK</span></div>
+          <div class="doc"><span><i data-lucide="car" class="icon-doc"></i></span><div class="flex1"><b>Vehicle Registration</b><br><small class="muted">Toyota Camry 2023</small></div><span class="badge-g">OK</span></div>
+          <div class="doc"><span><i data-lucide="shield" class="icon-doc"></i></span><div class="flex1"><b>Insurance</b><br><small class="muted">Exp Jun 2026</small></div><span class="badge-g">OK</span></div>
+          <button class="btn-outline w100 mt16">Upload new document</button>
+        </div>
+      </div>
+
+      <!-- NAV -->
+      <div id="dt-nav" class="tab">
+        <div class="map-box tall drv-map">
+          <div class="map-gradient drv-grad"></div>
+          <div class="map-dots">
+            <span class="mdot green" style="top:22%;left:18%"></span>
+            <span class="mdot red"   style="top:72%;left:76%"></span>
+            <span class="mcar pulse" style="top:44%;left:42%"><i data-lucide="car" class="icon-car"></i></span>
+          </div>
+          <svg class="map-path" viewBox="0 0 200 100"><path d="M36 24 Q100 88 162 52" stroke="rgba(16,185,129,.5)" stroke-width="2" fill="none" stroke-dasharray="6 4"/></svg>
+          <div class="nav-banner"><i data-lucide="corner-up-right" class="icon-xs"></i> Turn right on Oak Ave — 200 m</div>
+        </div>
+        <div class="kpi-row nav-kpi">
+          <div class="kpi"><b>4 min</b><small>ETA</small></div>
+          <div class="kpi"><b>1.8 km</b><small>Dist</small></div>
+          <div class="kpi"><b>$12.50</b><small>Fare</small></div>
+        </div>
+      </div>
+
+      <!-- DASHCAM -->
+      <div id="dt-cam" class="tab">
+        <div class="pad">
+          <h3 class="sec-title">Dashcam</h3>
+          <div class="cam-row">
+            <div class="cam-feed"><div class="rec"><i data-lucide="circle" class="icon-rec"></i> REC</div><span>Front 720p</span></div>
+            <div class="cam-feed"><div class="rec"><i data-lucide="circle" class="icon-rec"></i> REC</div><span>Cabin 720p</span></div>
+          </div>
+          <div class="kpi-row mt8">
+            <div class="kpi"><b>02:34</b><small>Duration</small></div>
+            <div class="kpi"><b>1.2 GB</b><small>Storage</small></div>
+            <div class="kpi"><b>Good</b><small>Signal</small></div>
+          </div>
+          <button class="btn-danger w100 mt8"><i data-lucide="square" class="icon-inline"></i> Stop recording</button>
+        </div>
+      </div>
+
+      <!-- EARNINGS -->
+      <div id="dt-earn" class="tab">
+        <div class="pad">
+          <div class="earn-hero"><div class="earn-amt">$186.50</div><div class="earn-lbl">Today's earnings</div></div>
+          <div class="kpi-row">
+            <div class="kpi"><b>$842</b><small>Week</small></div>
+            <div class="kpi"><b>$3,240</b><small>Month</small></div>
+            <div class="kpi"><b>14</b><small>Trips</small></div>
+          </div>
+          <h4 class="mt16">AI suggestions</h4>
+          <div class="sug"><span><i data-lucide="trending-up" class="icon-sug"></i></span><div><b>High demand</b><p class="muted">Airport area 5-7 PM · +$45/hr</p></div></div>
+          <div class="sug"><span><i data-lucide="map" class="icon-sug"></i></span><div><b>Reposition</b><p class="muted">Downtown for 30 % more requests</p></div></div>
+          <div class="sug"><span><i data-lucide="coffee" class="icon-sug"></i></span><div><b>Break time</b><p class="muted">4.5 hrs driving — take 15 min</p></div></div>
+        </div>
+      </div>
+
+      <!-- FOUND -->
+      <div id="dt-found" class="tab">
+        <div class="pad">
+          <h3 class="sec-title">Found items</h3>
+          <div class="glass-card">
+            <div class="field"><label>Report ID</label><input value="RPT-4A2F"></div>
+            <div class="field"><label>Notes</label><textarea>Found under back seat, left side</textarea></div>
+            <button class="btn-accent w100">Confirm found</button>
+          </div>
+          <div class="rep mt16"><span class="rep-ico"><i data-lucide="headphones" class="icon-rep"></i></span><div class="flex1"><b>Wireless earbuds</b><br><small class="muted">Mar 5 · Returned</small></div><span class="badge-g">Done</span></div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bar drv-bar">
+      <button class="bi active" onclick="dTab('trips',this)"><span><i data-lucide="car" class="icon-nav"></i></span>Trips</button>
+      <button class="bi" onclick="dTab('verify',this)"><span><i data-lucide="file-check" class="icon-nav"></i></span>Docs</button>
+      <button class="bi" onclick="dTab('nav',this)"><span><i data-lucide="navigation" class="icon-nav"></i></span>Nav</button>
+      <button class="bi" onclick="dTab('cam',this)"><span><i data-lucide="video" class="icon-nav"></i></span>Cam</button>
+      <button class="bi" onclick="dTab('earn',this)"><span><i data-lucide="wallet" class="icon-nav"></i></span>Earn</button>
+      <button class="bi" onclick="dTab('found',this)"><span><i data-lucide="search" class="icon-nav"></i></span>Found</button>
+    </nav>
+    <button class="sos" onclick="toggleModal('modal-sos')"><i data-lucide="shield-alert" class="icon-sos"></i></button>
+  </div>
+</div>
+
+<!-- ===================== ADMIN ===================== -->
+<div id="app-admin" class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand"><i data-lucide="zap" class="icon-brand-sm"></i> TransGo</div>
+    <nav class="sidebar-nav">
+      <button class="sidebar-item active" onclick="adminTab('overview')"><i data-lucide="layout-dashboard" class="icon-side"></i> Overview</button>
+      <button class="sidebar-item" onclick="adminTab('users')"><i data-lucide="users" class="icon-side"></i> Users</button>
+      <button class="sidebar-item" onclick="adminTab('verify')"><i data-lucide="file-check" class="icon-side"></i> Verification</button>
+      <button class="sidebar-item" onclick="adminTab('compliance')"><i data-lucide="shield-check" class="icon-side"></i> Compliance</button>
+      <button class="sidebar-item" onclick="adminTab('dashcam')"><i data-lucide="video" class="icon-side"></i> Dashcam</button>
+      <button class="sidebar-item" onclick="adminTab('emergency')"><i data-lucide="siren" class="icon-side"></i> Emergency</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar-ring sm"><span>AD</span></div>
+      <span>Admin</span>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <!-- OVERVIEW -->
+    <div id="admin-tab-overview" class="admin-panel active">
+      <h2 class="admin-title">Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat-card-lg"><div class="stat-icon"><i data-lucide="car" class="icon-stat"></i></div><div class="stat-val-lg">1,247</div><div class="stat-lbl-lg">Active trips</div><div class="stat-change up">↑ 12 %</div></div>
+        <div class="stat-card-lg"><div class="stat-icon"><i data-lucide="users" class="icon-stat"></i></div><div class="stat-val-lg">8,432</div><div class="stat-lbl-lg">Users</div><div class="stat-change up">↑ 5 %</div></div>
+        <div class="stat-card-lg"><div class="stat-icon"><i data-lucide="dollar-sign" class="icon-stat"></i></div><div class="stat-val-lg">$42.8k</div><div class="stat-lbl-lg">Revenue today</div><div class="stat-change up">↑ 18 %</div></div>
+        <div class="stat-card-lg"><div class="stat-icon"><i data-lucide="star" class="icon-stat"></i></div><div class="stat-val-lg">4.7</div><div class="stat-lbl-lg">Avg rating</div><div class="stat-change neutral">— 0 %</div></div>
+        <div class="stat-card-lg"><div class="stat-icon"><i data-lucide="package" class="icon-stat"></i></div><div class="stat-val-lg">312</div><div class="stat-lbl-lg">Parcels today</div><div class="stat-change up">↑ 8 %</div></div>
+        <div class="stat-card-lg"><div class="stat-icon"><i data-lucide="siren" class="icon-stat"></i></div><div class="stat-val-lg">3</div><div class="stat-lbl-lg">Active SOS</div><div class="stat-change down">↑ 2</div></div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-card">
+          <h4>Revenue — last 7 days</h4>
+          <div class="chart-bars">
+            <div class="bar-group"><div class="bar" style="height:55%"></div><span>Mon</span></div>
+            <div class="bar-group"><div class="bar" style="height:72%"></div><span>Tue</span></div>
+            <div class="bar-group"><div class="bar" style="height:64%"></div><span>Wed</span></div>
+            <div class="bar-group"><div class="bar" style="height:80%"></div><span>Thu</span></div>
+            <div class="bar-group"><div class="bar" style="height:90%"></div><span>Fri</span></div>
+            <div class="bar-group"><div class="bar active" style="height:100%"></div><span>Sat</span></div>
+            <div class="bar-group"><div class="bar" style="height:68%"></div><span>Sun</span></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h4>Trip types</h4>
+          <div class="donut-legend">
+            <div><span class="dot eco"></span>Economy — 48 %</div>
+            <div><span class="dot std"></span>Standard — 28 %</div>
+            <div><span class="dot prm"></span>Premium — 14 %</div>
+            <div><span class="dot pcl"></span>Parcel — 10 %</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="admin-tab-users" class="admin-panel">
+      <h2 class="admin-title">User management</h2>
+      <div class="admin-toolbar">
+        <input class="admin-search" placeholder="Search users…" value="">
+        <select class="admin-select"><option>All roles</option><option>Customer</option><option>Driver</option></select>
+        <select class="admin-select"><option>All status</option><option>Active</option><option>Suspended</option></select>
+      </div>
+      <div class="glass-card no-pad">
+        <table class="admin-table">
+          <thead><tr><th>User</th><th>Role</th><th>Rating</th><th>Trips</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><div class="tbl-user"><div class="avatar-ring xs"><span>SJ</span></div>Sarah Johnson</div></td><td>Customer</td><td>★ 4.8</td><td>23</td><td><span class="badge-g">Active</span></td><td><button class="btn-ghost sm">View</button></td></tr>
+            <tr><td><div class="tbl-user"><div class="avatar-ring xs"><span>MK</span></div>Michael K.</div></td><td>Driver</td><td>★ 4.9</td><td>342</td><td><span class="badge-g">Active</span></td><td><button class="btn-ghost sm">View</button></td></tr>
+            <tr><td><div class="tbl-user"><div class="avatar-ring xs"><span>AR</span></div>Alex Rivera</div></td><td>Customer</td><td>★ 4.5</td><td>8</td><td><span class="badge-g">Active</span></td><td><button class="btn-ghost sm">View</button></td></tr>
+            <tr><td><div class="tbl-user"><div class="avatar-ring xs"><span>JD</span></div>James Dean</div></td><td>Driver</td><td>★ 3.2</td><td>156</td><td><span class="badge-y">Warning</span></td><td><button class="btn-ghost sm">View</button></td></tr>
+            <tr><td><div class="tbl-user"><div class="avatar-ring xs"><span>LM</span></div>Lisa Monroe</div></td><td>Customer</td><td>★ 4.9</td><td>67</td><td><span class="badge-g">Active</span></td><td><button class="btn-ghost sm">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">Showing 1–5 of 8,432 users</div>
+    </div>
+
+    <!-- VERIFICATION -->
+    <div id="admin-tab-verify" class="admin-panel">
+      <h2 class="admin-title">Verification queue</h2>
+      <div class="stats-grid sm">
+        <div class="stat-card-lg"><div class="stat-val-lg">24</div><div class="stat-lbl-lg">Pending</div></div>
+        <div class="stat-card-lg"><div class="stat-val-lg">1,203</div><div class="stat-lbl-lg">Approved</div></div>
+        <div class="stat-card-lg"><div class="stat-val-lg">18</div><div class="stat-lbl-lg">Rejected</div></div>
+      </div>
+      <div class="glass-card no-pad">
+        <table class="admin-table">
+          <thead><tr><th>Driver</th><th>Document</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>Tom Wilson</td><td>Driver's License</td><td>2 hrs ago</td><td><span class="badge-y">Pending</span></td><td><button class="btn-accent sm">Review</button></td></tr>
+            <tr><td>Nina Patel</td><td>Insurance</td><td>5 hrs ago</td><td><span class="badge-y">Pending</span></td><td><button class="btn-accent sm">Review</button></td></tr>
+            <tr><td>Carlos Ruiz</td><td>Vehicle Reg.</td><td>1 day ago</td><td><span class="badge-y">Pending</span></td><td><button class="btn-accent sm">Review</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMPLIANCE -->
+    <div id="admin-tab-compliance" class="admin-panel">
+      <h2 class="admin-title">Compliance monitor</h2>
+      <div class="stats-grid sm">
+        <div class="stat-card-lg"><div class="stat-val-lg">98.2 %</div><div class="stat-lbl-lg">Compliance rate</div></div>
+        <div class="stat-card-lg"><div class="stat-val-lg">4</div><div class="stat-lbl-lg">Violations</div></div>
+        <div class="stat-card-lg"><div class="stat-val-lg">12</div><div class="stat-lbl-lg">Jurisdictions</div></div>
+      </div>
+      <div class="glass-card no-pad">
+        <table class="admin-table">
+          <thead><tr><th>Driver</th><th>Violation</th><th>Severity</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr class="row-danger"><td>James Dean</td><td>Hours exceeded</td><td><span class="badge-r">High</span></td><td>Today</td><td><button class="btn-ghost sm">Resolve</button></td></tr>
+            <tr><td>Bob Carter</td><td>Insurance lapsed</td><td><span class="badge-y">Medium</span></td><td>Yesterday</td><td><button class="btn-ghost sm">Resolve</button></td></tr>
+            <tr><td>Amy Chen</td><td>Speed warning</td><td><span class="badge-y">Medium</span></td><td>Mar 5</td><td><button class="btn-ghost sm">Resolve</button></td></tr>
+            <tr><td>Dave Fox</td><td>Missing docs</td><td><span class="badge-a">Low</span></td><td>Mar 4</td><td><button class="btn-ghost sm">Resolve</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DASHCAM -->
+    <div id="admin-tab-dashcam" class="admin-panel">
+      <h2 class="admin-title">Dashcam review</h2>
+      <div class="stats-grid sm">
+        <div class="stat-card-lg"><div class="stat-val-lg">847</div><div class="stat-lbl-lg">Active cams</div></div>
+        <div class="stat-card-lg"><div class="stat-val-lg">12</div><div class="stat-lbl-lg">Flagged</div></div>
+        <div class="stat-card-lg"><div class="stat-val-lg">2.4 TB</div><div class="stat-lbl-lg">Storage used</div></div>
+      </div>
+      <h4 class="mt16">Flagged incidents</h4>
+      <div class="glass-card no-pad">
+        <table class="admin-table">
+          <thead><tr><th>Driver</th><th>Incident</th><th>Time</th><th>Severity</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr class="row-danger"><td>James Dean</td><td>Hard braking event</td><td>14:23</td><td><span class="badge-r">High</span></td><td><button class="btn-ghost sm">Review</button></td></tr>
+            <tr><td>Sam Lee</td><td>Lane departure</td><td>13:05</td><td><span class="badge-y">Medium</span></td><td><button class="btn-ghost sm">Review</button></td></tr>
+            <tr><td>Pat Quinn</td><td>Phone usage</td><td>11:42</td><td><span class="badge-y">Medium</span></td><td><button class="btn-ghost sm">Review</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EMERGENCY -->
+    <div id="admin-tab-emergency" class="admin-panel">
+      <h2 class="admin-title">Emergency management</h2>
+      <div class="stats-grid sm">
+        <div class="stat-card-lg alert-card"><div class="stat-val-lg">3</div><div class="stat-lbl-lg">Active SOS</div></div>
+        <div class="stat-card-lg"><div class="stat-val-lg">47</div><div class="stat-lbl-lg">Resolved today</div></div>
+        <div class="stat-card-lg"><div class="stat-val-lg">1.2 min</div><div class="stat-lbl-lg">Avg response</div></div>
+      </div>
+      <h4 class="mt16">Active emergencies</h4>
+      <div class="emer-card critical">
+        <div class="row-between"><span class="badge-r">CRITICAL</span><span class="emer-time">2 min ago</span></div>
+        <div class="emer-body"><b>SOS — Sarah J.</b><br><small class="muted">Trip #TRP-9F2A · Downtown area · Driver: Michael K.</small></div>
+        <div class="emer-actions"><button class="btn-accent sm">Contact</button><button class="btn-outline sm">Dispatch</button><button class="btn-ghost sm">Resolve</button></div>
+      </div>
+      <div class="emer-card">
+        <div class="row-between"><span class="badge-y">MEDIUM</span><span class="emer-time">8 min ago</span></div>
+        <div class="emer-body"><b>Accident report — Alex R.</b><br><small class="muted">Trip #TRP-4B7C · Highway 101 · Minor collision</small></div>
+        <div class="emer-actions"><button class="btn-accent sm">Contact</button><button class="btn-outline sm">Dispatch</button><button class="btn-ghost sm">Resolve</button></div>
+      </div>
+      <div class="emer-card">
+        <div class="row-between"><span class="badge-a">LOW</span><span class="emer-time">22 min ago</span></div>
+        <div class="emer-body"><b>Vehicle breakdown — Tom W.</b><br><small class="muted">Trip #TRP-1D9E · Oak Street · Flat tire</small></div>
+        <div class="emer-actions"><button class="btn-accent sm">Contact</button><button class="btn-outline sm">Dispatch</button><button class="btn-ghost sm">Resolve</button></div>
+      </div>
+      <h4 class="mt16">Response protocol</h4>
+      <div class="protocol-steps">
+        <div class="protocol-step"><span class="step-num">1</span>Acknowledge alert within 30 s</div>
+        <div class="protocol-step"><span class="step-num">2</span>Contact passenger &amp; driver</div>
+        <div class="protocol-step"><span class="step-num">3</span>Dispatch emergency services if needed</div>
+        <div class="protocol-step"><span class="step-num">4</span>Monitor until resolved</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+</div><!-- /stage -->
+
+<!-- ===== MODALS ===== -->
+<div id="modal-booked" class="modal gone" onclick="if(event.target===this)toggleModal('modal-booked')">
+  <div class="modal-content">
+    <div class="modal-icon"><i data-lucide="check-circle-2" class="icon-modal-ok"></i></div>
+    <h3>Ride confirmed</h3>
+    <p class="muted">Your driver is on the way. Estimated arrival in 3 minutes.</p>
+    <div class="modal-details">
+      <div class="md-row"><span>Driver</span><b>Michael K. ★ 4.9</b></div>
+      <div class="md-row"><span>Vehicle</span><b>Toyota Camry · ABC-1234</b></div>
+      <div class="md-row"><span>Fare</span><b id="modal-fare">$12.50</b></div>
+    </div>
+    <button class="btn-accent w100" onclick="toggleModal('modal-booked')">Got it</button>
+  </div>
+</div>
+
+<div id="modal-sos" class="modal gone" onclick="if(event.target===this)toggleModal('modal-sos')">
+  <div class="modal-content sos-modal">
+    <div class="modal-icon sos-icon"><i data-lucide="siren" class="icon-modal-sos"></i></div>
+    <h3>Emergency SOS</h3>
+    <p class="muted">Your location will be shared with emergency services and our safety team.</p>
+    <div class="sos-options">
+      <button class="btn-danger w100"><i data-lucide="phone-call" class="icon-inline"></i> Call 911</button>
+      <button class="btn-outline w100 mt8"><i data-lucide="shield" class="icon-inline"></i> Contact safety team</button>
+      <button class="btn-outline w100 mt8"><i data-lucide="map-pin" class="icon-inline"></i> Share live location</button>
+    </div>
+    <button class="btn-ghost w100 mt16" onclick="toggleModal('modal-sos')">Cancel</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

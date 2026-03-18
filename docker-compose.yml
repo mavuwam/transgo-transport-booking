@@ -1,0 +1,171 @@
+version: '3.8'
+
+x-service-defaults: &service-defaults
+  build:
+    context: .
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment: &service-env
+    DATABASE_URL: postgresql+asyncpg://transport_user:transport_pass@postgres:5432/transport_app
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    ENVIRONMENT: development
+
+services:
+  postgres:
+    image: postgres:14-alpine
+    environment:
+      POSTGRES_USER: transport_user
+      POSTGRES_PASSWORD: transport_pass
+      POSTGRES_DB: transport_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U transport_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  gateway:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: gateway
+    ports:
+      - "8000:8000"
+
+  user_registry:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: user_registry
+    ports:
+      - "8001:8000"
+
+  verification:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: verification
+    ports:
+      - "8002:8000"
+
+  booking:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: booking
+    ports:
+      - "8003:8000"
+
+  payment:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: payment
+    ports:
+      - "8004:8000"
+
+  map:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: map
+    ports:
+      - "8005:8000"
+
+  trip_manager:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: trip_manager
+    ports:
+      - "8006:8000"
+
+  rating:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: rating
+    ports:
+      - "8007:8000"
+
+  dashcam:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: dashcam
+    ports:
+      - "8008:8000"
+
+  lost_item:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: lost_item
+    ports:
+      - "8009:8000"
+
+  ai_engine:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: ai_engine
+    ports:
+      - "8010:8000"
+
+  emergency:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: emergency
+    ports:
+      - "8011:8000"
+
+  compliance:
+    <<: *service-defaults
+    build:
+      context: .
+      args:
+        SERVICE_NAME: compliance
+    ports:
+      - "8012:8000"
+
+volumes:
+  postgres_data:

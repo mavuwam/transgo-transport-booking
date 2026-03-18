@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Transport Booking - Driver</title>
+  <link rel="stylesheet" href="/static/shared.css">
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Login -->
+  <div id="login-view" class="login-container">
+    <h2>Driver Login</h2>
+    <div id="login-alert"></div>
+    <div class="form-group"><label>Email</label><input id="login-email" type="email" placeholder="driver@example.com"></div>
+    <div class="form-group"><label>Password</label><input id="login-pass" type="password" placeholder="Password"></div>
+    <button class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+    <p style="margin-top:12px;font-size:0.85rem;color:var(--text-muted)">
+      New driver? <a href="#" onclick="showRegister()">Register</a>
+    </p>
+    <div id="register-form" class="hidden" style="margin-top:16px;text-align:left">
+      <h3>Driver Registration</h3>
+      <div class="form-group"><label>First Name</label><input id="reg-fname"></div>
+      <div class="form-group"><label>Last Name</label><input id="reg-lname"></div>
+      <div class="form-group"><label>Email</label><input id="reg-email" type="email"></div>
+      <div class="form-group"><label>Phone</label><input id="reg-phone"></div>
+      <div class="form-group"><label>Date of Birth</label><input id="reg-dob" type="date"></div>
+      <div class="form-group"><label>Password</label><input id="reg-pass" type="password"></div>
+      <button class="btn btn-primary" onclick="handleRegister()">Create Driver Account</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="main-view" class="hidden">
+    <header>
+      <h1>🚘 Driver App</h1>
+      <button onclick="handleLogout()">Logout</button>
+    </header>
+    <nav id="main-nav">
+      <button data-section="sec-trips" class="active" onclick="navTo('sec-trips')">Trips</button>
+      <button data-section="sec-verify" onclick="navTo('sec-verify')">Verify</button>
+      <button data-section="sec-nav" onclick="navTo('sec-nav')">Navigate</button>
+      <button data-section="sec-dashcam" onclick="navTo('sec-dashcam')">Dashcam</button>
+      <button data-section="sec-earnings" onclick="navTo('sec-earnings')">Earnings</button>
+      <button data-section="sec-lost" onclick="navTo('sec-lost')">Found</button>
+    </nav>
+
+    <!-- Trip Acceptance -->
+    <div id="sec-trips" class="section active">
+      <div class="card">
+        <h3>Available Trips</h3>
+        <button class="btn btn-primary" onclick="loadAvailableTrips()" style="margin-bottom:12px">Refresh</button>
+        <div id="trip-list"></div>
+      </div>
+      <div class="card">
+        <h3>My Active Trip</h3>
+        <div id="active-trip" class="alert alert-info">No active trip</div>
+      </div>
+    </div>
+
+    <!-- Verification Upload -->
+    <div id="sec-verify" class="section">
+      <div class="card">
+        <h3>Document Verification</h3>
+        <div id="verify-status" class="alert alert-info">Loading status...</div>
+        <div class="form-group"><label>Document Type</label>
+          <select id="doc-type">
+            <option value="drivers_license">Driver's License</option>
+            <option value="vehicle_registration">Vehicle Registration</option>
+            <option value="insurance">Insurance Certificate</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Document Number</label><input id="doc-number" placeholder="Document number"></div>
+        <div class="form-group"><label>Expiry Date</label><input id="doc-expiry" type="date"></div>
+        <button class="btn btn-primary" onclick="uploadDocument()">Submit Document</button>
+      </div>
+      <div id="verify-results"></div>
+    </div>
+
+    <!-- Navigation -->
+    <div id="sec-nav" class="section">
+      <div class="card">
+        <h3>Route Navigation</h3>
+        <div class="map-placeholder" id="nav-map">📍 No active route</div>
+        <div id="nav-info" class="hidden">
+          <div class="grid grid-2">
+            <div class="stat-card"><div class="value" id="nav-eta">--</div><div class="label">ETA</div></div>
+            <div class="stat-card"><div class="value" id="nav-dist">--</div><div class="label">Distance</div></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="loadRoute()">Load Route</button>
+      </div>
+    </div>
+
+    <!-- Dashcam -->
+    <div id="sec-dashcam" class="section">
+      <div class="card">
+        <h3>Dashcam Control</h3>
+        <div id="dashcam-status" class="alert alert-info">Dashcam inactive</div>
+        <div class="grid grid-2">
+          <button class="btn btn-success" onclick="activateDashcam()">Start Recording</button>
+          <button class="btn btn-danger" onclick="stopDashcam()">Stop Recording</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Earnings -->
+    <div id="sec-earnings" class="section">
+      <div class="card">
+        <h3>Earnings Overview</h3>
+        <div id="earnings-summary" class="grid grid-3">
+          <div class="stat-card"><div class="value" id="earn-today">--</div><div class="label">Today</div></div>
+          <div class="stat-card"><div class="value" id="earn-week">--</div><div class="label">This Week</div></div>
+          <div class="stat-card"><div class="value" id="earn-month">--</div><div class="label">This Month</div></div>
+        </div>
+        <button class="btn btn-primary" onclick="loadEarnings()" style="margin-top:12px">Refresh</button>
+      </div>
+      <div class="card">
+        <h3>AI Suggestions</h3>
+        <div id="ai-suggestions" class="alert alert-info">Loading suggestions...</div>
+      </div>
+    </div>
+
+    <!-- Lost Item Found -->
+    <div id="sec-lost" class="section">
+      <div class="card">
+        <h3>Report Found Item</h3>
+        <div class="form-group"><label>Report ID</label><input id="found-report" placeholder="Lost item report ID"></div>
+        <div class="form-group"><label>Notes</label><textarea id="found-notes" placeholder="Describe where you found it..."></textarea></div>
+        <button class="btn btn-success" onclick="reportFoundItem()">Confirm Item Found</button>
+      </div>
+      <div id="found-results"></div>
+    </div>
+
+    <!-- Emergency Button -->
+    <button class="emergency-btn" onclick="triggerEmergency()" title="Emergency">SOS</button>
+  </div>
+</div>
+
+<script src="/static/shared.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (Auth.isLoggedIn()) showMainView(); else showLoginView();
+});
+
+function showLoginView() { document.getElementById('login-view').classList.remove('hidden'); document.getElementById('main-view').classList.add('hidden'); }
+function showMainView() { document.getElementById('login-view').classList.add('hidden'); document.getElementById('main-view').classList.remove('hidden'); loadVerifyStatus(); loadEarnings(); loadAISuggestions(); }
+function showRegister() { document.getElementById('register-form').classList.toggle('hidden'); }
+
+function navTo(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector(`[data-section="${id}"]`).classList.add('active');
+}
+
+/* ── Auth ── */
+async function handleLogin() {
+  try {
+    await apiLogin(document.getElementById('login-email').value, document.getElementById('login-pass').value);
+    showMainView();
+  } catch (e) { showAlert(document.getElementById('login-alert'), e.detail || 'Login failed', 'error'); }
+}
+
+async function handleRegister() {
+  try {
+    await apiRegister({
+      first_name: document.getElementById('reg-fname').value,
+      last_name: document.getElementById('reg-lname').value,
+      email: document.getElementById('reg-email').value,
+      phone_number: document.getElementById('reg-phone').value,
+      date_of_birth: document.getElementById('reg-dob').value,
+      password: document.getElementById('reg-pass').value,
+      role: 'driver',
+    });
+    showAlert(document.getElementById('login-alert'), 'Registered! Please log in.', 'success');
+    document.getElementById('register-form').classList.add('hidden');
+  } catch (e) { showAlert(document.getElementById('login-alert'), e.detail || 'Registration failed', 'error'); }
+}
+
+async function handleLogout() { await apiLogout(); showLoginView(); }
+
+/* ── Trips ── */
+async function loadAvailableTrips() {
+  const container = document.getElementById('trip-list');
+  try {
+    const data = await apiFetch('/api/bookings/bookings/available');
+    const bookings = data.bookings || (Array.isArray(data) ? data : []);
+    container.innerHTML = bookings.length ? bookings.map(b =>
+      `<div class="list-item"><div><strong>${b.vehicle_type || 'ride'}</strong><br><small>${b.pickup_location || ''} → ${b.dropoff_location || ''}</small></div>
+       <button class="btn btn-sm btn-success" onclick="acceptTrip('${b.id}')">Accept</button></div>`
+    ).join('') : '<div class="alert alert-info">No available trips</div>';
+  } catch (e) { container.innerHTML = `<div class="alert alert-error">${e.detail || 'Failed to load'}</div>`; }
+}
+
+async function acceptTrip(bookingId) {
+  try {
+    const data = await apiFetch(`/api/bookings/bookings/${bookingId}/accept`, {
+      method: 'POST', body: JSON.stringify({ driver_id: Auth.getUser()?.id }),
+    });
+    document.getElementById('active-trip').innerHTML = `<strong>Trip accepted!</strong> Booking: ${bookingId}`;
+    document.getElementById('active-trip').className = 'alert alert-success';
+    loadAvailableTrips();
+  } catch (e) { showAlert(document.getElementById('sec-trips'), e.detail || 'Accept failed', 'error'); }
+}
+
+/* ── Verification ── */
+async function loadVerifyStatus() {
+  try {
+    const user = Auth.getUser();
+    const data = await apiFetch(`/api/verification/status/${user?.id}`);
+    document.getElementById('verify-status').textContent = `Status: ${data.status || data.verification_status || 'unknown'}`;
+    document.getElementById('verify-status').className = `alert alert-${data.status === 'verified' ? 'success' : 'info'}`;
+  } catch { document.getElementById('verify-status').textContent = 'Could not load verification status'; }
+}
+
+async function uploadDocument() {
+  const container = document.getElementById('verify-results');
+  try {
+    await apiFetch('/api/verification/documents/', {
+      method: 'POST', body: JSON.stringify({
+        user_id: Auth.getUser()?.id,
+        document_type: document.getElementById('doc-type').value,
+        document_number: document.getElementById('doc-number').value,
+        expiry_date: document.getElementById('doc-expiry').value,
+      }),
+    });
+    container.innerHTML = '<div class="alert alert-success">Document submitted for review</div>';
+    loadVerifyStatus();
+  } catch (e) { container.innerHTML = `<div class="alert alert-error">${e.detail || 'Upload failed'}</div>`; }
+}
+
+/* ── Navigation ── */
+async function loadRoute() {
+  try {
+    const data = await apiFetch('/api/map/routes/calculate', {
+      method: 'POST', body: JSON.stringify({ driver_id: Auth.getUser()?.id }),
+    });
+    document.getElementById('nav-map').textContent = `📍 Route loaded: ${data.distance || 'N/A'}`;
+    document.getElementById('nav-eta').textContent = data.eta || '--';
+    document.getElementById('nav-dist').textContent = data.distance || '--';
+    document.getElementById('nav-info').classList.remove('hidden');
+  } catch { document.getElementById('nav-map').textContent = '📍 No active route'; }
+}
+
+/* ── Dashcam ── */
+async function activateDashcam() {
+  try {
+    await apiFetch('/api/dashcam/sessions/', {
+      method: 'POST', body: JSON.stringify({ driver_id: Auth.getUser()?.id, trip_id: 'current' }),
+    });
+    document.getElementById('dashcam-status').textContent = '🔴 Recording active';
+    document.getElementById('dashcam-status').className = 'alert alert-success';
+  } catch (e) { showAlert(document.getElementById('sec-dashcam'), e.detail || 'Activation failed', 'error'); }
+}
+
+async function stopDashcam() {
+  document.getElementById('dashcam-status').textContent = 'Dashcam inactive';
+  document.getElementById('dashcam-status').className = 'alert alert-info';
+}
+
+/* ── Earnings ── */
+async function loadEarnings() {
+  try {
+    const data = await apiFetch(`/api/payments/history/?driver_id=${Auth.getUser()?.id}`);
+    document.getElementById('earn-today').textContent = data.today || '$0';
+    document.getElementById('earn-week').textContent = data.week || '$0';
+    document.getElementById('earn-month').textContent = data.month || '$0';
+  } catch {}
+}
+
+async function loadAISuggestions() {
+  try {
+    const user = Auth.getUser();
+    const data = await apiFetch(`/api/ai/earnings-suggestions/${user?.id}`);
+    const suggestions = data.suggestions || (Array.isArray(data) ? data : [data]);
+    document.getElementById('ai-suggestions').innerHTML = suggestions.map(s =>
+      `<div style="margin-bottom:8px">💡 ${s.suggestion || s.message || JSON.stringify(s)}</div>`
+    ).join('') || 'No suggestions available';
+  } catch { document.getElementById('ai-suggestions').textContent = 'Suggestions unavailable'; }
+}
+
+/* ── Found Items ── */
+async function reportFoundItem() {
+  const container = document.getElementById('found-results');
+  try {
+    await apiFetch(`/api/lost-items/reports/${document.getElementById('found-report').value}/found`, {
+      method: 'POST', body: JSON.stringify({
+        driver_id: Auth.getUser()?.id,
+        notes: document.getElementById('found-notes').value,
+      }),
+    });
+    container.innerHTML = '<div class="alert alert-success">Item marked as found! Coordination will begin.</div>';
+  } catch (e) { container.innerHTML = `<div class="alert alert-error">${e.detail || 'Report failed'}</div>`; }
+}
+
+/* ── Emergency ── */
+async function triggerEmergency() {
+  if (!confirm('Activate emergency? This will alert the safety team.')) return;
+  try {
+    await apiFetch('/api/emergency/emergency/activate', {
+      method: 'POST', body: JSON.stringify({ user_id: Auth.getUser()?.id, trip_id: 'current' }),
+    });
+    alert('Emergency activated! Safety team notified.');
+  } catch (e) { alert('Emergency failed: ' + (e.detail || 'Unknown error')); }
+}
+</script>
+</body>
+</html>

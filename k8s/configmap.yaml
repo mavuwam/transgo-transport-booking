@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: transport-config
+  namespace: transport-app
+data:
+  ENVIRONMENT: "production"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka.transport-app.svc.cluster.local:9092"
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  # Service discovery URLs (internal cluster DNS)
+  GATEWAY_URL: "http://gateway.transport-app.svc.cluster.local:8000"
+  USER_REGISTRY_URL: "http://user-registry.transport-app.svc.cluster.local:8000"
+  VERIFICATION_URL: "http://verification.transport-app.svc.cluster.local:8000"
+  BOOKING_URL: "http://booking.transport-app.svc.cluster.local:8000"
+  PAYMENT_URL: "http://payment.transport-app.svc.cluster.local:8000"
+  MAP_URL: "http://map.transport-app.svc.cluster.local:8000"
+  TRIP_MANAGER_URL: "http://trip-manager.transport-app.svc.cluster.local:8000"
+  RATING_URL: "http://rating.transport-app.svc.cluster.local:8000"
+  DASHCAM_URL: "http://dashcam.transport-app.svc.cluster.local:8000"
+  LOST_ITEM_URL: "http://lost-item.transport-app.svc.cluster.local:8000"
+  AI_ENGINE_URL: "http://ai-engine.transport-app.svc.cluster.local:8000"
+  EMERGENCY_URL: "http://emergency.transport-app.svc.cluster.local:8000"
+  COMPLIANCE_URL: "http://compliance.transport-app.svc.cluster.local:8000"

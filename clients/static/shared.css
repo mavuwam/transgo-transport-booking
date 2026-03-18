@@ -1,0 +1,64 @@
+/* Shared styles for Transport Booking Platform clients */
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --warning: #d97706;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--card); }
+.app.wide { max-width: 1200px; }
+header { background: var(--primary); color: white; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 1.2rem; }
+header button { background: rgba(255,255,255,0.2); color: white; border: none; padding: 6px 12px; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; }
+nav { display: flex; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto; }
+nav button { flex: 1; padding: 10px 8px; border: none; background: none; cursor: pointer; font-size: 0.8rem; color: var(--text-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+nav button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+.section { display: none; padding: 16px; }
+.section.active { display: block; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.card h3 { margin-bottom: 8px; font-size: 1rem; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--text-muted); }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.9rem; }
+.form-group textarea { resize: vertical; min-height: 60px; }
+.btn { display: inline-block; padding: 10px 20px; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.9rem; font-weight: 500; text-align: center; width: 100%; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-success { background: var(--success); color: white; }
+.btn-warning { background: var(--warning); color: white; }
+.btn-sm { padding: 6px 12px; width: auto; font-size: 0.8rem; }
+.status-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.status-badge.active { background: #dcfce7; color: #166534; }
+.status-badge.pending { background: #fef3c7; color: #92400e; }
+.status-badge.completed { background: #dbeafe; color: #1e40af; }
+.alert { padding: 12px; border-radius: var(--radius); margin-bottom: 12px; font-size: 0.85rem; }
+.alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.list-item { padding: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.list-item:last-child { border-bottom: none; }
+.stars { color: #f59e0b; }
+.emergency-btn { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: var(--danger); color: white; border: 3px solid white; box-shadow: 0 4px 12px rgba(220,38,38,0.4); font-size: 0.7rem; font-weight: 700; cursor: pointer; z-index: 100; display: flex; align-items: center; justify-content: center; }
+.login-container { padding: 40px 20px; text-align: center; }
+.login-container h2 { margin-bottom: 24px; }
+.hidden { display: none !important; }
+.grid { display: grid; gap: 12px; }
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.stat-card { text-align: center; padding: 16px; }
+.stat-card .value { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+.stat-card .label { font-size: 0.8rem; color: var(--text-muted); }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; background: var(--bg); }
+.map-placeholder { background: #e2e8f0; border-radius: var(--radius); height: 200px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); margin-bottom: 12px; }
